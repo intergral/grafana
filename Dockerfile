@@ -147,7 +147,10 @@ ENV PATH="/usr/share/grafana/bin:$PATH" \
 
 WORKDIR $GF_PATHS_HOME
 
-RUN apk add --no-cache ca-certificates bash bubblewrap curl tzdata musl-utils && \
+# Intergral: upgrade the base image's packages, so OS fixes released after the
+# alpine tag was cut (zlib, openssl, busybox) reach the image on each rebuild.
+RUN apk upgrade --no-cache && \
+  apk add --no-cache ca-certificates bash bubblewrap curl tzdata musl-utils && \
   apk info -vv | sort
 
 # glibc support for alpine x86_64 only

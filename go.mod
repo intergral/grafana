@@ -228,12 +228,12 @@ require (
 	gopkg.in/ini.v1 v1.67.2 // @grafana/alerting-backend
 	gopkg.in/mail.v2 v2.3.1 // @grafana/grafana-backend-group
 	gopkg.in/yaml.v2 v2.4.0 // @grafana/identity-access-team
-	k8s.io/api v0.35.3 // @grafana/grafana-app-platform-squad
+	k8s.io/api v0.35.12 // @grafana/grafana-app-platform-squad
 	k8s.io/apiextensions-apiserver v0.35.0 // @grafana/grafana-app-platform-squad
-	k8s.io/apimachinery v0.35.4 // @grafana/grafana-app-platform-squad
-	k8s.io/apiserver v0.35.0 // @grafana/grafana-app-platform-squad
-	k8s.io/client-go v0.35.3 // @grafana/grafana-app-platform-squad
-	k8s.io/component-base v0.35.0 // @grafana/grafana-app-platform-squad
+	k8s.io/apimachinery v0.35.12 // @grafana/grafana-app-platform-squad
+	k8s.io/apiserver v0.35.12 // @grafana/grafana-app-platform-squad
+	k8s.io/client-go v0.35.12 // @grafana/grafana-app-platform-squad
+	k8s.io/component-base v0.35.12 // @grafana/grafana-app-platform-squad
 	k8s.io/klog/v2 v2.140.0 // @grafana/grafana-app-platform-squad
 	k8s.io/kube-aggregator v0.35.0 // @grafana/grafana-app-platform-squad
 	k8s.io/kube-openapi v0.0.0-20260127142750-a19766b6e2d4 // @grafana/grafana-app-platform-squad
@@ -330,7 +330,7 @@ require (
 	github.com/Masterminds/squirrel v1.5.4 // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/NYTimes/gziphandler v1.1.1 // indirect
-	github.com/ProtonMail/go-crypto v1.3.0 // indirect
+	github.com/ProtonMail/go-crypto v1.4.1 // indirect
 	github.com/RoaringBitmap/roaring/v2 v2.4.5 // indirect
 	github.com/Yiling-J/theine-go v0.6.2 // indirect
 	github.com/agext/levenshtein v1.2.1 // indirect
@@ -411,7 +411,7 @@ require (
 	github.com/dolthub/maphash v0.1.0 // indirect
 	github.com/ebitengine/purego v0.10.0 // indirect
 	github.com/edsrzf/mmap-go v1.2.1-0.20241212181136-fad1cd13edbd // indirect
-	github.com/elazarl/goproxy v1.8.0 // indirect
+	github.com/elazarl/goproxy v1.9.4 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/envoyproxy/go-control-plane/envoy v1.37.0 // indirect
 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
@@ -704,7 +704,7 @@ require (
 	github.com/sony/gobreaker/v2 v2.4.0 // indirect
 	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	k8s.io/kms v0.35.0 // indirect
+	k8s.io/kms v0.35.12 // indirect
 	modernc.org/libc v1.74.3 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 )
@@ -729,14 +729,14 @@ replace (
 
 replace (
 	github.com/olekukonko/tablewriter => github.com/olekukonko/tablewriter v0.0.5
-	k8s.io/api => k8s.io/api v0.35.0
-	k8s.io/apiextensions-apiserver => k8s.io/apiextensions-apiserver v0.35.0
-	k8s.io/apimachinery => k8s.io/apimachinery v0.35.0
-	k8s.io/apiserver => k8s.io/apiserver v0.35.0
-	k8s.io/client-go => k8s.io/client-go v0.35.0
-	k8s.io/component-base => k8s.io/component-base v0.35.0
+	k8s.io/api => k8s.io/api v0.35.12
+	k8s.io/apiextensions-apiserver => k8s.io/apiextensions-apiserver v0.35.12
+	k8s.io/apimachinery => k8s.io/apimachinery v0.35.12
+	k8s.io/apiserver => k8s.io/apiserver v0.35.12
+	k8s.io/client-go => k8s.io/client-go v0.35.12
+	k8s.io/component-base => k8s.io/component-base v0.35.12
 	k8s.io/klog/v2 => k8s.io/klog/v2 v2.130.1
-	k8s.io/kube-aggregator => k8s.io/kube-aggregator v0.35.0
+	k8s.io/kube-aggregator => k8s.io/kube-aggregator v0.35.12
 	k8s.io/utils => k8s.io/utils v0.0.0-20251002143259-bc988d571ff4
 )
 
