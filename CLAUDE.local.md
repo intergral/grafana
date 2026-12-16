@@ -213,6 +213,15 @@ for OpsPilot integration, enterprise auth, and HA alerting. Base: upstream tag `
   upstream merge, keep whichever side is higher.
 - `Dockerfile`: `apk upgrade --no-cache` in the `final-alpine` stage, so OS fixes newer
   than the pinned `alpine:` tag reach the image on rebuild.
+- Go 1.26.11 → 1.26.12 (stdlib CVE-2026-97044/97047/97048/97053) in four places only:
+  root `go.mod`, `go.work`, `Makefile` `GO_VERSION`, `Dockerfile` `golang:` builder image.
+  The other ~45 workspace `go.mod` files stay on upstream's `go 1.26.11`: `go.work`
+  must be ≥ every module, and CI reads `go-version-file: go.mod` (root).
+- `golang.org/x/net` 0.62.0 → 0.64.0 (CVE-2026-97044/97047); `go get` also moved
+  x/crypto 0.60.0, x/sys 0.50.0, x/text 0.44.0, x/sync, x/term, x/mod, x/tools.
+- Licence findings (AGPL-3.0 on the 15 bundled datasource plugins, LGPL on `bubblewrap`)
+  are set to Low risk in Aikido per package *version*, for this container only. They
+  return on the next Grafana version; the MCP cannot ignore licence issues, use the UI.
 - Findings that stay open, by decision:
   - `openfga/openfga` 1.18.3 (CVE-2026-137181, fixed in 1.23.0): 1.23.0 changes the
     `logger.Logger` interface (zanzana logger does not compile) and drags ~90 `go.mod`
