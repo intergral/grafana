@@ -17,6 +17,9 @@ for OpsPilot integration, enterprise auth, and HA alerting. Base: upstream tag `
 - **Remotes**: origin = intergral/grafana, grafana = grafana/grafana (upstream).
 - Porting process and build/test tooling live in the sibling `grafana-port-tools` repo
   (see `CLAUDE-for-Grafana-Project.md` there — a CLAUDE.md must not be committed here).
+- **This file is tracked in git on purpose** (it carries the fork notes). The global
+  "never commit `CLAUDE.local.md`" rule does not apply in this repo; commit changes to it
+  with `docs(intergral): …`.
 
 ## Taking Upstream Releases
 - **Patch release on the same minor (e.g. 12.4.8 → 12.4.16): MERGE the upstream tag.**
@@ -45,7 +48,9 @@ for OpsPilot integration, enterprise auth, and HA alerting. Base: upstream tag `
 - `on_release.yml` builds the multi-arch image for every tag; Docker `latest` moves only
   on `-REL` tags. `BUILD_BRANCH` = the tag, so an RC and its REL have different digests —
   equivalence rests on the commit SHA.
-- Docker publish needs manual "Docker Hub" environment approval per run.
+- Branch builds (`docker_build.yml`) need manual "Docker Hub" environment approval per
+  run. `on_release.yml` has no gate: a tag push publishes the image (and, for `-REL`,
+  moves `latest`) with no further approval.
 
 ## Key Intergral Customizations
 
@@ -198,6 +203,26 @@ for OpsPilot integration, enterprise auth, and HA alerting. Base: upstream tag `
 - `scripts/ci/backend-tests/shard.sh`: excludes 6 non-test module roots.
 - Legacy `// +build` lines removed (govet under Go 1.26).
 
+### 12. Dependency Security Bumps (Aikido, container `intergral/grafana`, 2026-12-15)
+- **Files:** `go.mod`, `go.sum`, `go.work.sum`, `Dockerfile`
+- `go.mod` (root module only; the other workspace modules are untouched to keep the
+  upstream-merge surface small): the `k8s.io/*` `replace` pins moved 0.35.0 → 0.35.12
+  (api, apiextensions-apiserver, apimachinery, apiserver, client-go, component-base,
+  kube-aggregator — move them together), `elazarl/goproxy` 1.8.0 → 1.9.4,
+  `ProtonMail/go-crypto` 1.3.0 → 1.4.1. Upstream 12.4.17 bumps none of these. On an
+  upstream merge, keep whichever side is higher.
+- `Dockerfile`: `apk upgrade --no-cache` in the `final-alpine` stage, so OS fixes newer
+  than the pinned `alpine:` tag reach the image on rebuild.
+- Findings that stay open, by decision:
+  - `openfga/openfga` 1.18.3 (CVE-2026-137181, fixed in 1.23.0): 1.23.0 changes the
+    `logger.Logger` interface (zanzana logger does not compile) and drags ~90 `go.mod`
+    lines with it, including `k8s.io/*` 0.37. Only reachable with the experimental
+    `zanzana` toggle, which is off.
+  - `grafana/tempo` pseudo-version `v1.5.1-0.20260427…-525d1bab07e0`: false positive.
+    The commit descends from both fix commits (650eb198, bb8ca663); tempo has no `/v2`
+    module path, so no tagged 2.x version can be required.
+  - `aws/aws-sdk-go` v1.55.8: SDK v1 is end-of-life, no patched release.
+
 ## Already Upstream in v12.4.8 — intentionally NOT ported
 - Panel-menu "New alert rule" (`PanelMenuBehavior.tsx`) + `alertRuleFormSchema.ts` — the
   12.3.x commit b88f94fa5cc is native upstream, with tests.
@@ -224,6 +249,10 @@ Reproduced on a pristine v12.4.8 worktree on this machine (2026-08-13):
   `formats.test.ts`, `rangeutil.test.ts` (grafana-data), `TimeRangePicker/mapper.test.ts`.
 - `HelpWizard.test.tsx` `SupportSnapshot › Can render` is order-dependent — fails when
   batched with certain suites, passes in isolation.
+- `TestProperty` in `pkg/registry/apis/secret/garbagecollectionworker` (rapid property
+  test) can fail with `ResourceExistsException … already exists` on a create after
+  delete + cleanup of the same name. Seed-dependent; the same seed fails on unchanged
+  trunk (2026-12-15). A failing run leaves `testdata/rapid/` behind — delete it.
 - CI flakes skipped in the Makefile with run-ID evidence. Both re-checked against
   v12.4.16 and still needed:
   - `TestIntegrationProvisioning` family (SQLite "database is locked" in the
@@ -234,10 +263,19 @@ Reproduced on a pristine v12.4.8 worktree on this machine (2026-08-13):
 - CI flake NOT skipped: `TestIntegrationConvertPrometheusAlertmanagerEndpoints` hangs to
   the 5m suite timeout (run 33046589669); passes on re-run. Re-run, do not skip.
 - `TestSmtpSend`'s 1ms-sleep race was fixed properly in smtp_test.go rather than skipped.
-- Basic-role seeder lock race (`oss-ac-basic-role-seeder`): several nodes started at the
-  same time against one DB killed all but one. Upstream #138362 (in 12.4.16) retries the
-  lock — verify with a simultaneous multi-node start, then drop the "stagger node
-  starts" workaround.
+- Basic-role seeder lock race (`oss-ac-basic-role-seeder`): FIXED by upstream #138362
+  (12.4.16). Verified 2026-11-25: 15 simultaneous node starts, 0 lock errors.
+- Fixed-role seeding race (still open, upstream): `Seeder.SeedRoles` writes fixed-role
+  permissions WITHOUT the server lock. On the first start after a fixed role's
+  definition changes (our #69 did this to `fixed:alerting.notifications:writer`),
+  nodes started together race to insert the same row and the losers exit with
+  `Error 1062 Duplicate entry '…-<role id>' for key 'permission.UQE_permission_action_scope_role_id'`
+  (4 of 5 nodes on 2026-11-25). A restart succeeds. Rolling deploys are not affected.
+  Stagger node starts after any change to fixed-role permissions.
+- Duplicate notifications after a SIGKILLed node restarts (both C-REL and v12.4.16):
+  the restarted node re-sends groups that peers already notified, before its
+  notification log syncs (C-REL 20/20 groups, v12.4.16 9/20 in the same A/B cycle).
+  Not seen after graceful restarts. Not a merge regression.
 
 ## Testing Intergral Features
 - Backend: `go test ./pkg/services/ngalert/schedule/... ./pkg/services/ngalert/notifier/...
