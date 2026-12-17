@@ -270,7 +270,14 @@ Reproduced on a pristine v12.4.8 worktree on this machine (2026-08-13):
     rewrote it, but `search_test.go` is unchanged in 12.4.16 — drop the skip only when
     a base contains the rewrite.
 - CI flake NOT skipped: `TestIntegrationConvertPrometheusAlertmanagerEndpoints` hangs to
-  the 5m suite timeout (run 33046589669); passes on re-run. Re-run, do not skip.
+  the suite timeout (run 33046589669); passes on re-run. Re-run, do not skip.
+- `test-go-integration` suite timeout is 10m, not upstream's 5m (2026-12-17).
+  `pkg/tests/api/alerting` takes 237–287 s on a good runner and went over 300 s twice
+  in a row on run 49831442084 with no hung test. Keep 10m on upstream merges.
+- CI flake NOT skipped and NOT fixed: `TestQueueConcurrency` in `pkg/util/debouncer`
+  can panic with `index out of range [-1]` in `math/rand` (run 49831442084 attempt 3).
+  The test shares one unsynchronised `rand.Rand` between 50 goroutines. Unchanged from
+  upstream; seen once. Re-run.
 - `TestSmtpSend`'s 1ms-sleep race was fixed properly in smtp_test.go rather than skipped.
 - Basic-role seeder lock race (`oss-ac-basic-role-seeder`): FIXED by upstream #138362
   (12.4.16). Verified 2026-11-25: 15 simultaneous node starts, 0 lock errors.

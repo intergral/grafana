@@ -526,7 +526,7 @@ test-go-integration: ## Run integration tests for backend with flags.
 	# secure-value store fails with SQLite "database is locked" contention on CI runners
 	# (RepositoryValidation on run 31772616749 shard 8, ConnectionMutation on run
 	# 31775513986 shard 2). Not a fork regression.
-	$(GO) test $(GO_RACE_FLAG) $(GO_TEST_FLAGS) -count=1 -run "^TestIntegration" -skip "TestIntegrationProvisioning" -covermode=atomic -coverprofile=$(GO_INTEGRATION_COVER_PROFILE) -timeout=5m \
+	$(GO) test $(GO_RACE_FLAG) $(GO_TEST_FLAGS) -count=1 -run "^TestIntegration" -skip "TestIntegrationProvisioning" -covermode=atomic -coverprofile=$(GO_INTEGRATION_COVER_PROFILE) -timeout=10m \
 		$(shell ./scripts/ci/backend-tests/pkgs-with-tests-named.sh -b TestIntegration | ./scripts/ci/backend-tests/shard.sh -n$(SHARD) -m$(SHARDS) -s)
 
 .PHONY: test-go-integration-alertmanager
