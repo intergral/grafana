@@ -213,6 +213,15 @@ for OpsPilot integration, enterprise auth, and HA alerting. Base: upstream tag `
   upstream merge, keep whichever side is higher.
 - `Dockerfile`: `apk upgrade --no-cache` in the `final-alpine` stage, so OS fixes newer
   than the pinned `alpine:` tag reach the image on rebuild.
+- Go 1.26.11 → 1.26.12 (stdlib CVE-2026-97044/97047/97048/97053) in four places only:
+  root `go.mod`, `go.work`, `Makefile` `GO_VERSION`, `Dockerfile` `golang:` builder image.
+  The other ~45 workspace `go.mod` files stay on upstream's `go 1.26.11`: `go.work`
+  must be ≥ every module, and CI reads `go-version-file: go.mod` (root).
+- `golang.org/x/net` 0.62.0 → 0.64.0 (CVE-2026-97044/97047); `go get` also moved
+  x/crypto 0.60.0, x/sys 0.50.0, x/text 0.44.0, x/sync, x/term, x/mod, x/tools.
+- Licence findings (AGPL-3.0 on the 15 bundled datasource plugins, LGPL on `bubblewrap`)
+  are set to Low risk in Aikido per package *version*, for this container only. They
+  return on the next Grafana version; the MCP cannot ignore licence issues, use the UI.
 - Findings that stay open, by decision:
   - `openfga/openfga` 1.18.3 (CVE-2026-137181, fixed in 1.23.0): 1.23.0 changes the
     `logger.Logger` interface (zanzana logger does not compile) and drags ~90 `go.mod`
@@ -261,7 +270,14 @@ Reproduced on a pristine v12.4.8 worktree on this machine (2026-08-13):
     rewrote it, but `search_test.go` is unchanged in 12.4.16 — drop the skip only when
     a base contains the rewrite.
 - CI flake NOT skipped: `TestIntegrationConvertPrometheusAlertmanagerEndpoints` hangs to
-  the 5m suite timeout (run 33046589669); passes on re-run. Re-run, do not skip.
+  the suite timeout (run 33046589669); passes on re-run. Re-run, do not skip.
+- `test-go-integration` suite timeout is 10m, not upstream's 5m (2026-12-17).
+  `pkg/tests/api/alerting` takes 237–287 s on a good runner and went over 300 s twice
+  in a row on run 49831442084 with no hung test. Keep 10m on upstream merges.
+- CI flake NOT skipped and NOT fixed: `TestQueueConcurrency` in `pkg/util/debouncer`
+  can panic with `index out of range [-1]` in `math/rand` (run 49831442084 attempt 3).
+  The test shares one unsynchronised `rand.Rand` between 50 goroutines. Unchanged from
+  upstream; seen once. Re-run.
 - `TestSmtpSend`'s 1ms-sleep race was fixed properly in smtp_test.go rather than skipped.
 - Basic-role seeder lock race (`oss-ac-basic-role-seeder`): FIXED by upstream #138362
   (12.4.16). Verified 2026-11-25: 15 simultaneous node starts, 0 lock errors.
